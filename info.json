@@ -1,0 +1,18 @@
+{
+  "name": "snos",
+  "title": "snOS",
+  "description": "Twas the night before Clicksmas, and all through the house... not a creature was stirring, except for your mouse",
+  "author": "SafTheLamb",
+  "version": "0.0.1",
+  "factorio_version": "2.0",
+  "space_travel_required": false,
+  "homepage": "https://github.com/SafTheLamb/fm-crushing-industry",
+  "package": {
+    "ignore": ["thumbnail.af", "**/*.af", "**/*.af~lock~", "renders/**"]
+  },
+  "dependencies": [
+    "base >= 2.0.72",
+    "! space-age",
+    "alien-biomes >= 0.7.4"
+  ]
+}
