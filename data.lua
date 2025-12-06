@@ -1,3 +1,4 @@
+local app_names = require("app-names")
 local boot_sequence = require("boot-sequence")
 
 -------------------------------------------------------------------------- snOS
@@ -15,7 +16,7 @@ data.raw["gui-style"].default.snos_phone = {
 	graphical_set = {
 		type = "composition",
 		draw_type = "outer",
-		filename = "__snos__/graphics/phone-ui.png",
+		filename = "__snos__/graphics/phone_border.png",
 		scale = 1,
 		position = {0,0},
 		corner_size = 20,
@@ -91,9 +92,9 @@ data.raw["gui-style"].default.snos_black = {
 		vertically_stretchable = "stretch_and_expand"
 	}
 }
-data.raw["gui-style"].default.snos_status_text = {
+data.raw["gui-style"].default.snos_status_label = {
 	type = "label_style",
-	font = "snos-status"
+	font = "snos-default"
 }
 data.raw["gui-style"].default.app_button = {
 	type = "button_style",
@@ -114,12 +115,90 @@ data.raw["gui-style"].default.snos_progress_bar = {
 	natural_height = 16,
 	side_text_padding = 8,
 	bar_background = {
-		filename = "__snos__/graphics/bar-border.png",
+		filename = "__snos__/graphics/bar_border.png",
 		tint={0.1, 0.1, 0.1},
 		position = {0,0},
 		corner_size = 1,
 		scale = 1
 	}
+}
+
+local function make_vertical_scroll(tint)
+	return {
+		type = "composition",
+		filename = "__snos__/graphics/scroll_thumb.png",
+		width = 4,
+		height = 32,
+		scale = 1,
+		center_tiling_horizontal = false,
+		center_tiling_vertical = true,
+		stretch_monolith_image_to_size = false,
+		tint = tint,
+		top_border = 4,
+		bottom_border = 4,
+	}
+end
+data.raw["gui-style"].default.snos_home_background = {
+	type = "scroll_pane_style",
+	width = 160,
+	height = 240,
+	padding = 4,
+	vertical_flow_style = {
+		type = "vertical_flow_style",
+		vertical_spacing = 4,
+		horizontal_align = "left",
+		vertical_align = "top",
+	},
+	-- never scrolls horizontally
+	vertical_scrollbar_style = {
+		type = "vertical_scrollbar_style",
+		width = 4,
+		background_graphical_set = {
+			type = "composition",
+			filename = "__snos__/graphics/scroll_background.png",
+			width = 4,
+			height = 240,
+			scale = 1,
+			center_tiling_horizontal = false,
+			center_tiling_vertical = true,
+			stretch_monolith_image_to_size = false,
+			top_border = 4,
+			bottom_border = 4,
+		},
+		thumb_button_style = {
+			type = "button_style",
+			left_click_sound = {},
+			width = 4,
+			default_graphical_set = make_vertical_scroll({1,1,1}),
+			hovered_graphical_set = make_vertical_scroll({1,0.75,0.75}),
+			clicked_graphical_set = make_vertical_scroll({1,0.9,0.9}),
+		}
+	}
+}
+data.raw["gui-style"].default.snos_home_grid = {
+	type = "table_style",
+	horizontal_spacing = 6,
+	vertical_spacing = 6,
+	cell_padding = 0,
+	top_cell_padding = 2,
+	bottom_cell_padding = 2,
+	left_cell_padding = 0,
+	right_cell_padding = 0,
+	column_widths = {width=48}
+}
+data.raw["gui-style"].default.snos_app_icon = {
+	type = "image_style",
+	horizontal_align = "center",
+	vertical_align = "center",
+	graphical_set = {
+		type = "none"
+	},
+	invert_colors_of_picture_when_hovered_or_toggled = true,
+}
+data.raw["gui-style"].default.snos_app_label = {
+	type = "label_style",
+	font = "snos-default",
+	font_color = {0.75, 1.0, 0.75},
 }
 
 for suffix,tint in pairs(boot_sequence.background_colors) do
@@ -143,10 +222,10 @@ data:extend({
 	},
 	{
 		type = "font",
-		name = "snos-status",
+		name = "snos-default",
 		from = "default-mono",
 		size = 10
-	}
+	},
 })
 
 -------------------------------------------------------------------------- Sprites
@@ -155,7 +234,7 @@ data:extend({
 	{
 		type = "sprite",
 		name = "snos_logo",
-		filename = "__snos__/graphics/logo-white.png",
+		filename = "__snos__/graphics/logo_white.png",
 		size = 80
 	},
 	{
@@ -195,9 +274,20 @@ for suffix,tint in pairs(boot_sequence.foreground_colors) do
 		{
 			type = "sprite",
 			name = "snos_logo_"..suffix,
-			filename = "__snos__/graphics/logo-white.png",
+			filename = "__snos__/graphics/logo_white.png",
 			size = 80,
 			tint = tint
+		}
+	})
+end
+
+for app_name,_ in pairs(app_names) do
+	data:extend({
+		{
+			type = "sprite",
+			name = app_name.."_icon",
+			filename = "__snos__/graphics/"..app_name.."/icon.png",
+			size = 48
 		}
 	})
 end

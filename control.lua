@@ -1,12 +1,6 @@
+local app_names = require("app-names")
 local boot_sequence = require("boot-sequence")
 local gui = {
-	app_names = {
-		"candy_clicker",
-		"yule_log",
-		"dear_santa",
-		"santa_tracker",
-		"flapster"
-	},
 	player_state = {}
 }
 
@@ -84,7 +78,7 @@ end
 function gui.tick_boot_sequence(player)
 	local player_state = gui.player_state[player.index]
 	player_state.next_frame_ticks = player_state.next_frame_ticks - 1
-	if player_state.next_frame_ticks == 0 then
+	if player_state.next_frame_ticks <= 0 then
 		player_state.boot_frame = player_state.boot_frame + 1
 		if player_state.boot_frame > boot_sequence.last_frame then
 			player_state.boot_frame = nil
@@ -117,20 +111,20 @@ function gui.on_phone_loaded(player)
 	status_bar.style.width = 160
 	status_bar.style.height = 16
 	status_bar.style.horizontal_align = "center"
-	
+
 	local status_left = status_bar.add{type="flow", name="status_left", direction="horizontal"}
 	status_left.style.horizontal_align = "left"
 	status_left.style.vertical_align = "center"
-	status_left.style.width = 120 -- this is pretty hacky, w/e
+	status_left.style.width = 80
 	status_left.style.height = 16
-	local status_time = status_left.add{type="label", name="status_time", caption=gui.get_time_caption(player), style="snos_status_text"}
+	local status_time = status_left.add{type="label", name="status_time", caption=gui.get_time_caption(player), style="snos_status_label"}
 	status_time.style.single_line = true
-	
+
 	local status_right = status_bar.add{type="flow", name="status_right", direction="horizontal"}
 	status_right.style.horizontal_align = "right"
 	status_right.style.vertical_align = "center"
-	status_left.style.width = 120 -- this is pretty hacky, w/e
-	status_left.style.height = 16
+	status_right.style.width = 80
+	status_right.style.height = 16
 	local signal_icon = status_right.add{type="sprite", name="signal_icon", sprite="snos_signal_0"}
 	signal_icon.style.size = 16
 
@@ -151,20 +145,45 @@ end
 function gui.open_home(player)
 	local app_content = player.gui.screen.snos_phone.app_content
 	app_content.clear()
-	local home_app = app_content.add{type="frame", name="home_app", style="snos_background"}
-	home_app.style.height = 240
-	home_app.style.top_padding = 12
+	local home_app = app_content.add{type="scroll-pane", name="home_app", style="snos_home_background", horizontal_scroll_policy="never"}
 	home_app.style.horizontal_align = "center"
-	local icon_grid = home_app.add{type="table", name="icon_grid", column_count=3}
-	for _,app_name in pairs(gui.app_names) do
-		local app_icon = icon_grid.add{type="sprite-button", name=app_name.."_button", style="app_button"}
-		app_icon.style.size = 48
+	local icon_grid = home_app.add{type="table", name="icon_grid", column_count=3, style="snos_home_grid"}
+	icon_grid.style.horizontal_align = "center"
+	for app_name,_ in pairs(app_names) do
+		local app_flow = icon_grid.add{type="flow", name=app_name.."_flow", direction="vertical"}
+		app_flow.style.width = 48
+		app_flow.style.height = 64
+		app_flow.style.padding = 0
+		app_flow.style.vertical_spacing = 0
+		app_flow.style.horizontal_align = "center"
+		app_flow.style.horizontally_stretchable = true
+		app_flow.style.vertically_stretchable = true
+		local app_button = app_flow.add{type="sprite", name=app_name.."_icon", style="snos_app_icon", mouse_button_filter = {left=true}}
+		-- app_icon.style.width = 48
+		-- app_icon.style.horizontally_stretchable = true
+		-- app_icon.style.vertically_stretchable = true
+		app_button.style.horizontal_align = "center"
+		local app_label = app_flow.add{type="label", name=app_name.."_label", caption=app_name, style="snos_app_label"}
+		app_label.style.width = 48
+		app_label.style.height = 16
+		app_label.style.vertical_align = "top"
+		app_label.style.horizontal_align = "center"
 	end
+end
+
+-------------------------------------------------------------------------- Elfazon
+
+function gui.open_elfzon(player)
+
+end
+
+function gui.tick_cc3k(player)
+
 end
 
 -------------------------------------------------------------------------- Candy clicker
 
-function gui.open_candy_clicker(player)
+function gui.open_cc3k(player)
 	local app_content = player.gui.screen.snos_phone.app_content
 	app_content.clear()
 	local candy_clicker = app_content.add{type="frame", name="candy_app", direction="vertical"}
@@ -172,18 +191,20 @@ function gui.open_candy_clicker(player)
 	local candy_button = candy_clicker.add{type="button", name="candy_button", caption={"button-name.candy"}}
 end
 
+function gui.tick_cc3k(player)
+
+end
+
+-------------------------------------------------------------------------- Events
+
 local function on_player_joined_game(event)
 	if not storage.candy[event.player_index] then
 		storage.candy[event.player_index] = 0
 	end
-	local player = game.get_player(event.player_index)
-	-- gui.create_phone(player)
-	-- gui.start_bootup_sequence(player)
-	-- gui.on_phone_loaded(player)
-	-- gui.open_home(player)
 end
 
 local function on_gui_click(event)
+	if not event.element then return end
 	local player = game.get_player(event.player_index)
 	local snos_phone = player.gui.screen.snos_phone
 	
@@ -194,8 +215,20 @@ local function on_gui_click(event)
 		return
 	end
 	
-	-- App interactions
+	-- Home app
 	if not snos_phone.app_content then return end
+	local home_app = snos_phone.app_content.home_app
+	if home_app and event.element.parent then
+		for app_name,_ in pairs(app_names) do
+			local button_name = app_name.."_button"
+			if event.element.name == button_name or event.element.parent.name == button_name  then
+				local function_name = "open_"..app_name
+				gui[function_name](player)
+			end
+		end
+	end
+
+	-- Candy clicker
 	local candy_clicker = snos_phone.app_content.candy_clicker
 	if candy_clicker then
 		if event.element == candy_clicker.candy_button then

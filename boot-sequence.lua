@@ -24,16 +24,27 @@ local boot_sequence = {
 		"tween2",
 		"tween3",
 	},
+	-- frametimes = {
+	-- 	20, -- blank
+	-- 	4,
+	-- 	4,
+	-- 	20, -- load
+	-- 	60,
+	-- 	40,
+	-- 	16, -- done
+	-- 	4,
+	-- 	4,
+	-- },
 	frametimes = {
-		20, -- blank
-		4,
-		4,
-		20, -- load
-		60,
-		40,
-		16, -- done
-		4,
-		4,
+		1, -- blank
+		1,
+		1,
+		1, -- load
+		1,
+		1,
+		1, -- done
+		1,
+		1,
 	},
 	progress = {
 		0, -- blank
@@ -46,7 +57,7 @@ local boot_sequence = {
 		1,
 		1,
 	},
-	sound_frame = 4,
+	sound_frame = 7,
 	last_frame = 9
 }
 assert(#boot_sequence.color_sequence == boot_sequence.last_frame)
