@@ -1,7 +1,7 @@
 local app_names = require("app-names")
 local boot_sequence = require("boot-sequence")
 
--------------------------------------------------------------------------- snOS
+-------------------------------------------------------------------------- snOS Style
 
 data.raw["gui-style"].default.snos_phone = {
 	type = "frame_style",
@@ -82,6 +82,10 @@ data.raw["gui-style"].default.snos_background = {
 		vertically_stretchable = "stretch_and_expand"
 	}
 }
+local snos_error_background = util.table.deepcopy(data.raw["gui-style"].default.snos_background)
+snos_error_background.graphical_set.tint={1.0, 0.0, 0.0}
+data.raw["gui-style"].default.snos_error_background = snos_error_background
+
 data.raw["gui-style"].default.snos_black = {
 	type = "frame_style",
 	parent = "snos_background",
@@ -186,14 +190,20 @@ data.raw["gui-style"].default.snos_home_grid = {
 	right_cell_padding = 0,
 	column_widths = {width=48}
 }
-data.raw["gui-style"].default.snos_app_icon = {
-	type = "image_style",
+data.raw["gui-style"].default.snos_app_button = {
+	type = "button_style",
+	size = 48,
 	horizontal_align = "center",
 	vertical_align = "center",
-	graphical_set = {
+	default_graphical_set = {
 		type = "none"
 	},
-	invert_colors_of_picture_when_hovered_or_toggled = true,
+	hovered_graphical_set = {
+		type = "none"
+	},
+	clicked_graphical_set = {
+		type = "none"
+	}
 }
 data.raw["gui-style"].default.snos_app_label = {
 	type = "label_style",
@@ -287,6 +297,18 @@ for app_name,_ in pairs(app_names) do
 			type = "sprite",
 			name = app_name.."_icon",
 			filename = "__snos__/graphics/"..app_name.."/icon.png",
+			size = 48
+		},
+		{
+			type = "sprite",
+			name = app_name.."_hovered",
+			filename = "__snos__/graphics/"..app_name.."/icon_hovered.png",
+			size = 48
+		},
+		{
+			type = "sprite",
+			name = app_name.."_clicked",
+			filename = "__snos__/graphics/"..app_name.."/icon_clicked.png",
 			size = 48
 		}
 	})

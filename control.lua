@@ -1,7 +1,11 @@
+local snos_util = require("scripts.snos-util")
+
 local app_names = require("app-names")
 local boot_sequence = require("boot-sequence")
 local gui = {
-	player_state = {}
+	player_state = {},
+	cc3k = require("scripts.app.cc3k"),
+	app_load_ticks = 20
 }
 
 -------------------------------------------------------------------------- Main interface
@@ -21,11 +25,6 @@ function gui.close_phone(player)
 		player.gui.screen.snos_phone.destroy()
 		player.set_shortcut_toggled("open-snos", false)
 	end
-end
-
-function gui.play_phone_sound(player, sound_path)
-	player.play_sound{path=sound_path}
-	player.surface.play_sound{path=sound_path, position=player.position, volume_modifier=0.2, override_sound_type="game-effect"}
 end
 
 -------------------------------------------------------------------------- Boot sequence
@@ -71,14 +70,14 @@ function gui.update_boot_state(player)
 	progress_bar.value = boot_sequence.progress[boot_frame]
 
 	if boot_frame == boot_sequence.sound_frame then
-		gui.play_phone_sound(player, "snos_logo")
+		snos_util.play_phone_sound(player, "snos_logo")
 	end
 end
 
 function gui.tick_boot_sequence(player)
 	local player_state = gui.player_state[player.index]
 	player_state.next_frame_ticks = player_state.next_frame_ticks - 1
-	if player_state.next_frame_ticks <= 0 then
+	if player_state.next_frame_ticks == 0 then
 		player_state.boot_frame = player_state.boot_frame + 1
 		if player_state.boot_frame > boot_sequence.last_frame then
 			player_state.boot_frame = nil
@@ -87,6 +86,42 @@ function gui.tick_boot_sequence(player)
 		else
 			player_state.next_frame_ticks = boot_sequence.frametimes[player_state.boot_frame]
 			gui.update_boot_state(player)
+		end
+	end
+end
+
+-------------------------------------------------------------------------- App load sequence
+
+function gui.start_app_load_sequence(player)
+	local snos_phone = player.gui.screen.snos_phone
+	if not snos_phone then return end
+	snos_phone.app_content.clear()
+
+	local player_state = gui.player_state[player.index]
+	player_state.load_ticks = gui.app_load_ticks
+
+	local app_load_screen = snos_phone.app_content.add{type="frame", name="app_load_screen", direction="vertical", style="snos_background"}
+	local app_load_label = app_load_screen.add{type="label", name="app_load_label", style="snos_status_label", caption={"label-name.loading-app", app_names[player_state.app_to_load] or "MISSINGNO"}}
+end
+
+function gui.tick_app_load_sequence(player)
+	local snos_phone = player.gui.screen.snos_phone
+	if not snos_phone then return end
+	local app_load_screen = snos_phone.app_content.app_load_screen
+
+	local player_state = gui.player_state[player.index]
+	player_state.load_ticks = player_state.load_ticks - 1
+	if player_state.load_ticks == 0 then
+		local app_scripts = gui[player_state.app_to_load]
+		if app_scripts ~= nil then
+			player_state.loaded_app = player_state.app_to_load
+			player_state.app_to_load = nil
+			app_load_screen.destroy()
+			app_scripts.open_app(player)
+		else
+			app_load_screen.style = "snos_error_background"
+			local app_load_label = app_load_screen.app_load_label
+			app_load_label.caption = "ERROR!"
 		end
 	end
 end
@@ -145,6 +180,9 @@ end
 function gui.open_home(player)
 	local app_content = player.gui.screen.snos_phone.app_content
 	app_content.clear()
+
+	gui.player_state[player.index] = {}
+
 	local home_app = app_content.add{type="scroll-pane", name="home_app", style="snos_home_background", horizontal_scroll_policy="never"}
 	home_app.style.horizontal_align = "center"
 	local icon_grid = home_app.add{type="table", name="icon_grid", column_count=3, style="snos_home_grid"}
@@ -158,7 +196,9 @@ function gui.open_home(player)
 		app_flow.style.horizontal_align = "center"
 		app_flow.style.horizontally_stretchable = true
 		app_flow.style.vertically_stretchable = true
-		local app_button = app_flow.add{type="sprite", name=app_name.."_icon", style="snos_app_icon", mouse_button_filter = {left=true}}
+		local app_button = app_flow.add{type="sprite-button", name=app_name.."_button", style="snos_app_button"}
+		app_button.sprite = app_name.."_icon"
+		app_button.clicked_sprite = app_name.."_clicked"
 		-- app_icon.style.width = 48
 		-- app_icon.style.horizontally_stretchable = true
 		-- app_icon.style.vertically_stretchable = true
@@ -171,83 +211,91 @@ function gui.open_home(player)
 	end
 end
 
--------------------------------------------------------------------------- Elfazon
-
-function gui.open_elfzon(player)
-
-end
-
-function gui.tick_cc3k(player)
-
-end
-
--------------------------------------------------------------------------- Candy clicker
-
-function gui.open_cc3k(player)
-	local app_content = player.gui.screen.snos_phone.app_content
-	app_content.clear()
-	local candy_clicker = app_content.add{type="frame", name="candy_app", direction="vertical"}
-	local candy_label = candy_clicker.add{type="label", name="candy_label", caption={"label-name.candy", 0}}
-	local candy_button = candy_clicker.add{type="button", name="candy_button", caption={"button-name.candy"}}
-end
-
-function gui.tick_cc3k(player)
-
-end
-
 -------------------------------------------------------------------------- Events
 
 local function on_player_joined_game(event)
-	if not storage.candy[event.player_index] then
-		storage.candy[event.player_index] = 0
+	for app_name,_ in pairs(app_names) do
+		local app_scripts = gui[app_name]
+		if app_scripts then
+			app_scripts.init_player_storage(event.player_index)
+		end
+	end
+end
+
+local function on_pre_player_left_game(event)
+	local player = game.get_player(event.player_index)
+	if not player then return end
+	local snos_phone = player.gui.screen.snos_phone
+	if snos_phone then
+		snos_phone.destroy()
 	end
 end
 
 local function on_gui_click(event)
 	if not event.element then return end
 	local player = game.get_player(event.player_index)
+	if not player then return end
 	local snos_phone = player.gui.screen.snos_phone
+	if not (snos_phone and snos_phone.app_content) then return end
+
+	local player_state = gui.player_state[event.player_index]
 	
 	local nav_bar = snos_phone.nav_bar
 	if nav_bar and event.element == nav_bar.home_button then
+		if snos_phone.app_content.app_load_screen then
+			-- Hey you, don't do that! (this is an intentional easter egg)
+			player_state.app_to_load = "MISSINGNO"
+			return
+		end
 		gui.open_home(player)
-		gui.play_phone_sound(player, "utility/gui_click")
+		snos_util.play_phone_sound(player, "utility/gui_click")
+		return
+	end
+
+	-- Loaded app
+	if player_state.loaded_app then
+		local app_scripts = gui[player_state.loaded_app]
+		app_scripts.on_gui_click(event)
 		return
 	end
 	
 	-- Home app
-	if not snos_phone.app_content then return end
 	local home_app = snos_phone.app_content.home_app
-	if home_app and event.element.parent then
+	if home_app then
 		for app_name,_ in pairs(app_names) do
 			local button_name = app_name.."_button"
-			if event.element.name == button_name or event.element.parent.name == button_name  then
-				local function_name = "open_"..app_name
-				gui[function_name](player)
+			if event.element.name == button_name then
+				gui.player_state[event.player_index].app_to_load = app_name
 			end
 		end
 	end
 
-	-- Candy clicker
-	local candy_clicker = snos_phone.app_content.candy_clicker
-	if candy_clicker then
-		if event.element == candy_clicker.candy_button then
-			storage.candy[event.player_index] = storage.candy[event.player_index] + 1
-			candy_clicker.candy_label.caption = {"label-name.candy", storage.candy[event.player_index]}
-			gui.play_phone_sound(player, "utility/gui_click")
-			return
-		end
-	end
+	
 end
 
 local function on_init()
-	storage.candy = {}
+	for app_name,_ in pairs(app_names) do
+		storage[app_name] = {}
+	end
 end
 
 local function on_tick(event)
 	for _,player in pairs(game.players) do
 		local snos_phone = player.gui.screen.snos_phone
 		if snos_phone then
+			if not gui.player_state[player.index] then
+				-- Player left their phone running when they saved
+				-- Crash it instead of bothering to fix all of the edge cases =D
+				gui.player_state[player.index] = {app_to_load="intentional_bug"}
+			end
+			if gui.player_state[player.index].app_to_load then
+				if snos_phone.app_content.app_load_screen then
+					gui.tick_app_load_sequence(player)
+				else
+					gui.start_app_load_sequence(player)
+				end
+				goto continue
+			end
 			if snos_phone.boot_screen then
 				gui.tick_boot_sequence(player)
 				goto continue
@@ -285,6 +333,7 @@ end
 script.on_init(on_init)
 script.on_event(defines.events.on_tick, on_tick)
 script.on_event(defines.events.on_player_joined_game, on_player_joined_game)
+script.on_event(defines.events.on_pre_player_left_game, on_pre_player_left_game)
 script.on_event(defines.events.on_gui_click, on_gui_click)
 script.on_event("open-snos", on_open_snos_input)
 script.on_event(defines.events.on_lua_shortcut, on_lua_shortcut)
