@@ -5,6 +5,8 @@ local boot_sequence = require("boot-sequence")
 local gui = {
 	player_state = {},
 	cc3k = require("scripts.app.cc3k"),
+	elfazon = require("scripts.app.elfazon"),
+	yulog = require("scripts.app.yulog"),
 	app_load_ticks = 20,
 	boot_cache_ticks = 9001,
 }
@@ -219,7 +221,8 @@ end
 local function on_player_joined_game(event)
 	if not storage.cookies[event.player_index] then
 		storage.cookies[event.player_index] = 0
-		storage.last_boot_tick[event.player_index] = -gui.boot_cache_ticks
+		-- Give players 5 seconds of quick boot
+		storage.last_boot_tick[event.player_index] = -gui.boot_cache_ticks + 150
 	end
 	for app_name,_ in pairs(app_names) do
 		local app_scripts = gui[app_name]

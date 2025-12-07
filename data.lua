@@ -1,8 +1,9 @@
 require("prototypes.app.cc3k")
+require("prototypes.app.elfazon")
+require("prototypes.app.yulog")
 
 local app_names = require("app-names")
 local boot_sequence = require("boot-sequence")
-
 
 -------------------------------------------------------------------------- snOS Style
 
@@ -366,6 +367,13 @@ data:extend({
 		name = "snos_logo",
 		priority = 1,
 		filename = "__snos__/sounds/logo.ogg",
+		category = "gui-effect"
+	},
+	{
+		type = "sound",
+		name = "snos_cookie",
+		priority = 1,
+		filename = "__snos__/sounds/cookie.ogg",
 		category = "gui-effect"
 	}
 })
