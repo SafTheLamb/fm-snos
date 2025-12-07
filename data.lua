@@ -1,7 +1,3 @@
-require("prototypes.app.cc3k")
-require("prototypes.app.elfazon")
-require("prototypes.app.yulog")
-
 local app_names = require("app-names")
 local boot_sequence = require("boot-sequence")
 
@@ -277,45 +273,29 @@ data:extend({
 		type = "sprite",
 		name = "snos_logo",
 		filename = "__snos__/graphics/logo_white.png",
+		flags = {"gui"},
 		size = 80
-	},
-	{
-		type = "sprite",
-		name = "snos_signal_0",
-		filename = "__snos__/graphics/signal_0.png",
-		size = 16
-	},
-	{
-		type = "sprite",
-		name = "snos_signal_1",
-		filename = "__snos__/graphics/signal_1.png",
-		size = 16
-	},
-	{
-		type = "sprite",
-		name = "snos_signal_2",
-		filename = "__snos__/graphics/signal_2.png",
-		size = 16
-	},
-	{
-		type = "sprite",
-		name = "snos_signal_3",
-		filename = "__snos__/graphics/signal_3.png",
-		size = 16
-	},
-	{
-		type = "sprite",
-		name = "snos_signal_4",
-		filename = "__snos__/graphics/signal_4.png",
-		size = 16
 	},
 	{
 		type = "sprite",
 		name = "snos_cookie",
 		filename = "__snos__/graphics/cookie.png",
+		flags = {"gui"},
 		size = 24
 	},
 })
+
+for i=0,4 do
+	data:extend({
+		{
+			type = "sprite",
+			name = "snos_signal_"..i,
+			filename = "__snos__/graphics/signal_"..i..".png",
+			flags = {"gui"},
+			size = 16
+		}
+	})
+end
 
 for suffix,tint in pairs(boot_sequence.foreground_colors) do
 	data:extend({
@@ -335,18 +315,21 @@ for app_name,_ in pairs(app_names) do
 			type = "sprite",
 			name = app_name.."_icon",
 			filename = "__snos__/graphics/"..app_name.."/icon.png",
+			flags = {"gui"},
 			size = 48
 		},
 		{
 			type = "sprite",
 			name = app_name.."_hovered",
 			filename = "__snos__/graphics/"..app_name.."/icon_hovered.png",
+			flags = {"gui"},
 			size = 48
 		},
 		{
 			type = "sprite",
 			name = app_name.."_clicked",
 			filename = "__snos__/graphics/"..app_name.."/icon_clicked.png",
+			flags = {"gui"},
 			size = 48
 		}
 	})
@@ -403,3 +386,9 @@ data:extend({
 		small_icon_size = 24,
 	}
 })
+
+-------------------------------------------------------------------------- App prototypes
+
+require("prototypes.app.cc3k")
+require("prototypes.app.elfazon")
+require("prototypes.app.yulog")

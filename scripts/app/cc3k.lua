@@ -63,15 +63,15 @@ end
 function cc3k.get_machine_display_caption(player_index, tier_name)
 	local player_storage = storage.cc3k[player_index]
 	local count = player_storage[tier_name]
-	return {"label-name.machine-display", count, {"label-name."..tier_name}}
+	return {"snos-label.machine-display", count, {"snos-label."..tier_name}}
 end
 
 function cc3k.get_machine_cps_caption(player_index, tier_name)
-	return {"label-name.machine-cps", cc3k.get_machine_cps(player_index, tier_name)}
+	return {"snos-label.machine-cps", cc3k.get_machine_cps(player_index, tier_name)}
 end
 
 function cc3k.get_machine_cost_caption(player_index, tier_name)
-	return {"label-name.cost", {"label-name.candy-count", cc3k.get_machine_cost(player_index, tier_name)}}
+	return {"snos-label.cost", {"snos-label.candy-count", cc3k.get_machine_cost(player_index, tier_name)}}
 end
 
 function cc3k.add_machine_gui(cc3k_app, tier_name)
@@ -85,7 +85,7 @@ function cc3k.add_machine_gui(cc3k_app, tier_name)
 	count.style.vertical_align = "center"
 	local cps = tier_panel.add{type="label", name="cps", style="snos_status_label"}
 	local cost = tier_panel.add{type="label", name="cost", style="snos_status_label"}
-	local button = tier_panel.add{type="button", name="button", caption={"label-name.buy-item", {"label-name."..tier_name}}, style="snos_app_button"}
+	local button = tier_panel.add{type="button", name="button", caption={"snos-label.buy-item", {"snos-label."..tier_name.."_short"}}, style="snos_app_button"}
 	button.style.horizontal_align = "center"
 end
 
@@ -101,23 +101,23 @@ end
 function cc3k.get_cookie_display_caption(player_index)
 	local player_storage = storage.cc3k[player_index]
 	local cookies = player_storage.app_cookies
-	return {"label-name.cookie-display", cookies}
+	return {"snos-label.cookie-display", cookies}
 end
 
 function cc3k.get_cookie_cps_bonus_caption(player_index)
 	local player_storage = storage.cc3k[player_index]
 	local cookies = player_storage.app_cookies
-	return {"label-name.cps-bonus", math.floor((1 + cookies/cc3k.cookie_bonus_ratio)*100)}
+	return {"snos-label.cps-bonus", math.floor(100 * cookies/cc3k.cookie_bonus_ratio)}
 end
 
 function cc3k.get_cookie_cost_caption(player_index)
-	return {"label-name.cost", {"label-name.candy-count", cc3k.get_cookie_cost(player_index)}}
+	return {"snos-label.cost", {"snos-label.candy-count", cc3k.get_cookie_cost(player_index)}}
 end
 
 function cc3k.update_candy_gui(player_index, cc3k_app)
 	local candy_panel = cc3k_app.candy_panel
 	local player_storage = storage.cc3k[player_index]
-	candy_panel.display.count.caption = {"label-name.candy-count", player_storage.candy}
+	candy_panel.display.count.caption = {"snos-label.candy-count", player_storage.candy}
 end
 
 function cc3k.update_gui(player_index, cc3k_app)
@@ -150,7 +150,7 @@ function cc3k.open_app(player)
 	local candy_icon = candy_display.add{type="sprite", name="icon", sprite="snos_cc3k_candy", style="snos_cc3k_icon"}
 	local candy_count = candy_display.add{type="label", name="count", style="snos_status_label"}
 	candy_count.style.vertical_align = "center"
-	local candy_button = candy_panel.add{type="button", name="button", caption={"label-name.make-candy"}, style="snos_app_button"}
+	local candy_button = candy_panel.add{type="button", name="button", caption={"snos-label.make-candy"}, style="snos_app_button"}
 
 	cc3k.add_machine_gui(cc3k_app, "machine")
 	cc3k.add_machine_gui(cc3k_app, "machine_mk2")
@@ -167,7 +167,7 @@ function cc3k.open_app(player)
 	cookie_count.style.vertical_align = "center"
 	local cookie_bonus = cookie_panel.add{type="label", name="bonus", style="snos_status_label"}
 	local cookie_cost = cookie_panel.add{type="label", name="cost", style="snos_status_label"}
-	local cookie_button = cookie_panel.add{type="button", name="button", caption={"label-name.buy-item", {"label-name.cookie"}}, style="snos_app_button"}
+	local cookie_button = cookie_panel.add{type="button", name="button", caption={"snos-label.buy-item", {"snos-label.cookie"}}, style="snos_app_button"}
 
 	cc3k.update_gui(player.index, cc3k_app)
 end
@@ -218,7 +218,7 @@ function cc3k.on_gui_click(event)
 	if cc3k_app then
 		if event.element == cc3k_app.candy_panel.button then
 			player_storage.candy = player_storage.candy + 1
-			cc3k_app.candy_panel.display.count.caption = {"label-name.candy-count", player_storage.candy}
+			cc3k_app.candy_panel.display.count.caption = {"snos-label.candy-count", player_storage.candy}
 			snos_util.play_phone_sound(player, "utility/gui_click")
 			return
 		end
@@ -232,6 +232,7 @@ function cc3k.on_gui_click(event)
 				player_storage.candy = player_storage.candy - cost
 				player_storage.app_cookies = player_storage.app_cookies + 1
 				cc3k.update_gui(player.index, cc3k_app)
+				snos_util.add_cookies(player, 1)				
 			end
 		end
 	end

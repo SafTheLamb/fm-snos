@@ -11,8 +11,6 @@
     "ignore": ["thumbnail.af", "**/*.af", "**/*.af~lock~", "renders/**"]
   },
   "dependencies": [
-    "base >= 2.0.72",
-    "! space-age",
-    "alien-biomes >= 0.7.4"
+    "base >= 2.0.72"
   ]
 }

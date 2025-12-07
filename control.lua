@@ -15,7 +15,7 @@ local gui = {
 
 function gui.create_phone(player, location)
 	if player.gui.screen.snos_phone then return end
-	local snos_phone = player.gui.screen.add{type="frame", name="snos_phone", direction="vertical", caption={"label-name.snos-phone"}, style="snos_phone"}
+	local snos_phone = player.gui.screen.add{type="frame", name="snos_phone", direction="vertical", caption={"snos-label.snos-phone"}, style="snos_phone"}
 	snos_phone.location = location and {location.x-40, location.y-72} or {80, 80}
 
 	player.set_shortcut_toggled("open-snos", true)
@@ -106,7 +106,7 @@ function gui.start_app_load_sequence(player)
 	player_state.load_ticks = gui.app_load_ticks
 
 	local app_load_screen = snos_phone.app_content.add{type="frame", name="app_load_screen", direction="vertical", style="snos_background"}
-	local app_load_label = app_load_screen.add{type="label", name="app_load_label", style="snos_status_label", caption={"label-name.loading-app", app_names[player_state.app_to_load] or "MISSINGNO"}}
+	local app_load_label = app_load_screen.add{type="label", name="app_load_label", style="snos_status_label", caption={"snos-label.loading-app", app_names[player_state.app_to_load] or "MISSINGNO"}}
 end
 
 function gui.tick_app_load_sequence(player)
@@ -140,7 +140,7 @@ function gui.get_time_caption(player)
 	local htext = (surface_hour < 10) and "0"..tostring(surface_hour) or tostring(surface_hour)
 	local mtext = (surface_minute < 10) and "0"..tostring(surface_minute) or tostring(surface_minute)
 
-	return {"label-name.phone-time", htext, mtext}
+	return {"snos-label.phone-time", htext, mtext}
 end
 
 function gui.on_phone_loaded(player)

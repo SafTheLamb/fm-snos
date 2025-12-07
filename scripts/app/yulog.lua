@@ -33,7 +33,7 @@ function yulog.open_app(player)
 	local app_content = player.gui.screen.snos_phone.app_content
 	app_content.clear()
 	
-	local yulog_app = app_content.add{type="frame", name="yulog_app", direction="vertical", style="snos_background"}
+	local yulog_app = app_content.add{type="frame", name="yulog_app", direction="vertical", style="snos_yulog_background"}
 	yulog_app.style.width = 160
 	yulog_app.style.height = 240
 	yulog_app.style.vertical_align = "center"
