@@ -182,16 +182,14 @@ end
 
 -------------------------------------------------------------------------- GUI
 
+function elfazon.update_gui(player_index, elfazon_app)
+end
 
 function elfazon.open_app(player)
 	
 end
 
 function elfazon.add_deal_gui(player_index, deal_index, elfazon_app)
-
-end
-
-function elfazon.update_gui(player_index, elfazon_app)
 
 end
 
@@ -269,14 +267,27 @@ function elfazon.add_flash_sale_deal(force_index)
 	table.insert(force_storage.deals, deal)
 end
 
-function elfazon.refresh_deals(force_index)
-	local force_storage = storage.elfazon_force[force_index]
+function elfazon.refresh_deals(force)
+	local force_storage = storage.elfazon_force[force.index]
 	force_storage.deals = {}
-	elfazon.add_flash_sale_deal(force_index)
-	elfazon.add_item_deal(force_index)
-	elfazon.add_item_deal(force_index)
-	elfazon.add_item_deal(force_index)
-	elfazon.add_bundle_deal(force_index)
+	elfazon.add_flash_sale_deal(force.index)
+	elfazon.add_item_deal(force.index)
+	elfazon.add_item_deal(force.index)
+	elfazon.add_item_deal(force.index)
+	elfazon.add_bundle_deal(force.index)
+	for _,player in pairs(force.players) do
+		local player_storage = storage.elfazon_force[player.index]
+		player_storage.bought_deals = {}
+	end
+	for _,player in pairs(force.connected_players) do
+		local snos_phone = player.gui.screen.snos_phone
+		if snos_phone and snos_phone.app_content then
+			local elfazon_app = snos_phone.app_content.elfazon_app
+			if elfazon_app then
+				elfazon.update_gui(player.index, elfazon_app)
+			end
+		end
+	end
 end
 
 function elfazon.init_player_storage(player_index)
@@ -287,10 +298,10 @@ function elfazon.init_player_storage(player_index)
 	end
 end
 
-function elfazon.init_force(force_index)
+function elfazon.try_init_force(force_index)
 	if not storage.elfazon_force[force_index] then
 		storage.elfazon_force[force_index] = {
-			deal_ticks = starting_delay,
+			last_deal_tick = -elfazon.deal_frequency + starting_delay,
 			generator = game.create_random_generator(math.random(342, 4294967295)),
 			deals = {}
 		}
@@ -306,6 +317,11 @@ function elfazon.tick_app(player, tick)
 end
 
 function elfazon.tick_force(force, tick)
+	elfazon.try_init_force(force.index)
+	local force_storage = storage.elfazon_force[force.index]
+	if tick - force_storage.last_deal_tick > elfazon.deal_frequency then
+		elfazon.refresh_deals(force)
+	end
 end
 
 return elfazon
