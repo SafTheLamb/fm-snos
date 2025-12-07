@@ -292,6 +292,15 @@ local function on_init()
 end
 
 local function on_tick(event)
+	for _,force in pairs(game.forces) do
+		for app_name,_ in pairs(app_names) do
+			local app_calls = gui[app_name]
+			if app_calls.tick_force ~= nil then
+				app_calls.tick_force(force, event.tick)
+			end
+		end
+	end
+
 	for _,player in pairs(game.players) do
 		local snos_phone = player.gui.screen.snos_phone
 		if snos_phone then
