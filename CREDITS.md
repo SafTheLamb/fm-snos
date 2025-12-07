@@ -12,6 +12,8 @@ Grandma: https://www.flaticon.com/free-icon/old-woman_10369065
 Industrial arm: https://www.flaticon.com/free-icon/industrial-robot_3253587
 Laser: https://www.flaticon.com/free-icon/laser_2880960
 Letter: https://www.flaticon.com/free-icon/letter_6274787
+Santa sack: https://www.flaticon.com/free-icon/gift-bag_13368834
+Price tag: https://www.flaticon.com/free-icon/price-tag_2308745
 Radar: https://www.flaticon.com/free-icon/radar_14358090
 Reindeer A: https://www.flaticon.com/free-icon/reindeer_2445186
 Reindeer B: https://www.flaticon.com/free-icon/reindeer_2242537

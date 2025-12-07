@@ -2,7 +2,7 @@ local snos_util = require("scripts.snos-util")
 
 local elfazon = {
 	deal_frequency = 9030,
-	starting_delay = 450,
+	starting_delay = 60,--450,
 	deal_items = {
 		transport = {
 			["transport-belt"] = 30,
@@ -182,21 +182,93 @@ end
 
 -------------------------------------------------------------------------- GUI
 
-function elfazon.update_gui(player_index, elfazon_app)
+local function get_item_localised_name(name)
+	if prototypes.item[name] then
+		return prototypes.item[name].localised_name
+	elseif prototypes.entity[name] then
+		return prototypes.entity[name].localised_name
+	end
+end
+
+local function get_item_sprite(name)
+	if helpers.is_valid_sprite_path("item/"..name) then
+		return "item/"..name
+	elseif helpers.is_valid_sprite_path("entity/"..name) then
+		return "entity/"..name
+	end
+end
+
+function elfazon.update_gui(player, elfazon_app)
+	local player_storage = storage.elfazon[player.index]
+	local force = player.force
+	local force_storage = storage.elfazon.force[force.index]
+	local deals = elfazon_app.deals
+	deals.clear()
+	
+	if not force_storage.deals then
+		local line = deals.add{type="line", name="line", direction="horizontal", style="snos_line"}
+		line.style.width = 160
+		deals.add{type="label", name="nothing_yet", caption={"snos-label.nothing-yet"}, style="snos_status_label"}
+		deals.add{type="label", name="come_back_later", caption={"snos-label.come-back-later"}, style="snos_status_label"}
+		return
+	end
+	for i,deal in pairs(force_storage.deals) do
+		local deal_content = deals.add{type="flow", name="deal_"..i, direction="vertical"}
+		deal_content.style.vertical_align = "center"
+		deal_content.style.width = 160
+		if i > 1 then
+			local line = deal_content.add{type="line", name="line", direction="horizontal", style="snos_line"}
+			line.style.width = 160
+		end
+		local display = deal_content.add{type="flow", name="display", direction="horizontal"}
+		display.style.horizontal_align = "left"
+		display.style.width = 160
+		local icon = display.add{type="sprite", name="icon", sprite=deal.icon, style="snos_elfazon_icon"}
+		icon.style.size = 32
+		local info = display.add{type="flow", name="info", direction="vertical"}
+		info.style.horizontal_align = "left"
+		if deal.name then
+			local deal_name = info.add{type="label", name="deal_name", caption=deal.name, style="snos_status_label"}
+			deal_name.style.height = 16
+		end
+		for item_name,item_count in pairs(deal.items) do
+			local item = info.add{type="flow", name=item_name, direction="horizontal"}
+			local item_sprite = get_item_sprite(item_name)
+			if item_sprite and deal.icon ~= item_sprite then
+				local item_icon = item.add{type="sprite", name="item_icon", sprite=item_sprite, style="snos_elfazon_icon"}
+				item_icon.style.size = 16
+			end
+			local item_label = item.add{type="label", name="item_label_"..item_name, caption={"snos-label.elfazon-item", item_count, get_item_localised_name(item_name)}, style="snos_status_label"}
+			item_label.style.height = 16
+		end
+		local price = deal_content.add{type="label", name="price", caption={"snos-label.cost", {"snos-label.cookie-display", deal.price}}}
+		price.style.height = 16
+		local button = deal_content.add{type="button", name="button", caption={"snos-label.buy-deal"}, style="snos_app_button"}
+		if player_storage.bought_deals[i] then
+			button.enabled = false
+		end
+	end
 end
 
 function elfazon.open_app(player)
+	local app_content = player.gui.screen.snos_phone.app_content
+	app_content.clear()
+	local player_storage = storage.elfazon[player.index]
+	local force = player.force
+	local force_storage = storage.elfazon.force[force.index]
 	
-end
-
-function elfazon.add_deal_gui(player_index, deal_index, elfazon_app)
-
+	local elfazon_app = app_content.add{type="flow", name="elfazon_app", direction="vertical"}
+	elfazon_app.style.vertical_spacing = 0
+	--local deal_timer = elfazon_app.add{}
+	-- TODO
+	local deals = elfazon_app.add{type="scroll-pane", name="deals", direction="vertical", style="snos_elfazon_background", horizontal_scroll_policy="never"}
+	elfazon.update_gui(player, elfazon_app)
 end
 
 -------------------------------------------------------------------------- Setup
 
-function elfazon.get_item_amount(force_index, category_name, item_name, scale)
-	local force_storage = storage.elfazon_force[force_index]
+function elfazon.get_item_count(force_index, category_name, item_name, scale)
+	local force_storage = storage.elfazon.force[force_index]
 	local base_count = elfazon.deal_items[category_name][item_name]
 	local scaled_count = (scale or 1) * base_count
 	local random_count = force_storage.generator(scaled_count, scaled_count * 2)
@@ -204,7 +276,7 @@ function elfazon.get_item_amount(force_index, category_name, item_name, scale)
 end
 
 function elfazon.add_item_deal(force_index)
-	local force_storage = storage.elfazon_force[force_index]
+	local force_storage = storage.elfazon.force[force_index]
 	local category_index = force_storage.generator(1, elfazon.category_count)
 	local category_name = elfazon.category_names[category_index]
 	local item_index = force_storage.generator(1, elfazon.item_count[category_name])
@@ -212,6 +284,7 @@ function elfazon.add_item_deal(force_index)
 	local item_count,item_price = elfazon.get_item_count(force_index, category_name, item_name)
 	local deal = {
 		price = math.max(1, math.floor(item_price + 0.5)),
+		icon = get_item_sprite(item_name),
 		items = {
 			[item_name] = item_count
 		}
@@ -220,12 +293,13 @@ function elfazon.add_item_deal(force_index)
 end
 
 function elfazon.add_bundle_deal(force_index)
-	local force_storage = storage.elfazon_force[force_index]
+	local force_storage = storage.elfazon.force[force_index]
 	local category_index = force_storage.generator(1, elfazon.category_count)
 	local category_name = elfazon.category_names[category_index]
 	local deal = {
 		price = 0,
-		deal_name = {"snos-label."..category_name.."_bundle"..force_storage.generator(1, 3)},
+		icon = "snos_elfazon_bundle",
+		name = {"snos-label."..category_name.."_bundle"..force_storage.generator(1, 3)},
 		items = {}
 	}
 	local category_item_count = elfazon.item_count[category_name]
@@ -244,13 +318,12 @@ function elfazon.add_bundle_deal(force_index)
 		deal.items[item_name] = item_count
 	end
 	local price_scale = 0.5 + 0.4 * force_storage.generator()
-	deal.price = math.max(1, math.floor(price_scale * item_price + 0.5))
+	deal.price = math.max(1, math.floor(price_scale * deal.price + 0.5))
 	table.insert(force_storage.deals, deal)
-
 end
 
 function elfazon.add_flash_sale_deal(force_index)
-	local force_storage = storage.elfazon_force[force_index]
+	local force_storage = storage.elfazon.force[force_index]
 	local category_index = force_storage.generator(1, elfazon.category_count)
 	local category_name = elfazon.category_names[category_index]
 	local item_index = force_storage.generator(1, elfazon.item_count[category_name])
@@ -259,7 +332,8 @@ function elfazon.add_flash_sale_deal(force_index)
 	local price_scale = 0.4 + 0.3 * force_storage.generator()
 	local deal = {
 		price = math.max(1, math.floor(price_scale * item_price + 0.5)),
-		deal_name = {"snos-label.flash-sale"},
+		name = {"snos-label.flash-sale"},
+		icon = "snos_elfazon_flash_sale",
 		items = {
 			[item_name] = item_count
 		}
@@ -268,15 +342,15 @@ function elfazon.add_flash_sale_deal(force_index)
 end
 
 function elfazon.refresh_deals(force)
-	local force_storage = storage.elfazon_force[force.index]
+	local force_storage = storage.elfazon.force[force.index]
 	force_storage.deals = {}
-	elfazon.add_flash_sale_deal(force.index)
 	elfazon.add_item_deal(force.index)
 	elfazon.add_item_deal(force.index)
 	elfazon.add_item_deal(force.index)
 	elfazon.add_bundle_deal(force.index)
+	elfazon.add_flash_sale_deal(force.index)
 	for _,player in pairs(force.players) do
-		local player_storage = storage.elfazon_force[player.index]
+		local player_storage = storage.elfazon.force[player.index]
 		player_storage.bought_deals = {}
 	end
 	for _,player in pairs(force.connected_players) do
@@ -284,26 +358,29 @@ function elfazon.refresh_deals(force)
 		if snos_phone and snos_phone.app_content then
 			local elfazon_app = snos_phone.app_content.elfazon_app
 			if elfazon_app then
-				elfazon.update_gui(player.index, elfazon_app)
+				elfazon.update_gui(player, elfazon_app)
 			end
 		end
 	end
 end
 
 function elfazon.init_player_storage(player_index)
-	if not storage.elfazon_player[player_index] then
-		storage.elfazon_player[player_index] = {
+	if not storage.elfazon[player_index] then
+		storage.elfazon[player_index] = {
 			bought_deals = {}
 		}
 	end
 end
 
 function elfazon.try_init_force(force_index)
-	if not storage.elfazon_force[force_index] then
-		storage.elfazon_force[force_index] = {
-			last_deal_tick = -elfazon.deal_frequency + starting_delay,
+	if not storage.elfazon.force then
+		storage.elfazon.force = {}
+	end
+	if not storage.elfazon.force[force_index] then
+		storage.elfazon.force[force_index] = {
+			last_deal_tick = -elfazon.deal_frequency + elfazon.starting_delay,
 			generator = game.create_random_generator(math.random(342, 4294967295)),
-			deals = {}
+			deals = nil -- Kept nil on purpose, set to {} in refresh_deals()
 		}
 	end
 end
@@ -311,6 +388,27 @@ end
 -------------------------------------------------------------------------- Updating
 
 function elfazon.on_gui_click(event)
+	local player = game.get_player(event.player_index)
+	if not player then return end
+	local snos_phone = player.gui.screen.snos_phone
+	if not (snos_phone and snos_phone.app_content) then return end
+	local player_storage = storage.elfazon[player.index]
+	local force_storage = storage.elfazon.force[player.force.index]
+	
+	local elfazon_app = snos_phone.app_content.elfazon_app
+	if elfazon_app and elfazon_app.deals then
+		for i,deal in pairs(force_storage.deals or {}) do
+			local deal_button = elfazon_app.deals["deal_"..i].button
+			if event.element == deal_button then
+				if not player_storage.bought_deals[i] and snos_util.get_cookies(player) >= deal.price then
+					snos_util.add_cookies(player, -deal.price)
+					for item_name,item_count in pairs(deal.items) do
+						player.insert({name=item_name, count=item_count})
+					end
+				end
+			end
+		end
+	end
 end
 
 function elfazon.tick_app(player, tick)
@@ -318,9 +416,10 @@ end
 
 function elfazon.tick_force(force, tick)
 	elfazon.try_init_force(force.index)
-	local force_storage = storage.elfazon_force[force.index]
+	local force_storage = storage.elfazon.force[force.index]
 	if tick - force_storage.last_deal_tick > elfazon.deal_frequency then
 		elfazon.refresh_deals(force)
+		force_storage.last_deal_tick = tick
 	end
 end
 

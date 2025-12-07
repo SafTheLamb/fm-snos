@@ -119,7 +119,8 @@ data.raw["gui-style"].default.snos_app_button = {
 	clicked_font_color = {0.9, 1.0, 1.0},
 	default_graphical_set = make_app_button("__snos__/graphics/button.png"),
 	hovered_graphical_set = make_app_button("__snos__/graphics/button_hovered.png"),
-	clicked_graphical_set = make_app_button("__snos__/graphics/button_clicked.png")
+	clicked_graphical_set = make_app_button("__snos__/graphics/button_clicked.png"),
+	disabled_graphical_set = make_app_button("__snos__/graphics/button_disabled.png"),
 }
 data.raw["gui-style"].default.snos_logo = {
 	type = "image_style",
