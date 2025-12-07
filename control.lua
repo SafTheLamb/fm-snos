@@ -5,7 +5,8 @@ local boot_sequence = require("boot-sequence")
 local gui = {
 	player_state = {},
 	cc3k = require("scripts.app.cc3k"),
-	app_load_ticks = 20
+	app_load_ticks = 20,
+	boot_cache_ticks = 9001,
 }
 
 -------------------------------------------------------------------------- Main interface
@@ -74,7 +75,7 @@ function gui.update_boot_state(player)
 	end
 end
 
-function gui.tick_boot_sequence(player)
+function gui.tick_boot_sequence(player, tick)
 	local player_state = gui.player_state[player.index]
 	player_state.next_frame_ticks = player_state.next_frame_ticks - 1
 	if player_state.next_frame_ticks == 0 then
@@ -82,9 +83,11 @@ function gui.tick_boot_sequence(player)
 		if player_state.boot_frame > boot_sequence.last_frame then
 			player_state.boot_frame = nil
 			player_state.next_frame_ticks = nil
+			storage.last_boot_tick[player.index] = tick
 			gui.on_phone_loaded(player)
 		else
-			player_state.next_frame_ticks = boot_sequence.frametimes[player_state.boot_frame]
+			local recently_booted = (tick - storage.last_boot_tick[player.index]) < gui.boot_cache_ticks
+			player_state.next_frame_ticks = recently_booted and 1 or boot_sequence.frametimes[player_state.boot_frame]
 			gui.update_boot_state(player)
 		end
 	end
@@ -196,7 +199,7 @@ function gui.open_home(player)
 		app_flow.style.horizontal_align = "center"
 		app_flow.style.horizontally_stretchable = true
 		app_flow.style.vertically_stretchable = true
-		local app_button = app_flow.add{type="sprite-button", name=app_name.."_button", style="snos_app_button"}
+		local app_button = app_flow.add{type="sprite-button", name=app_name.."_button", style="snos_home_app_button"}
 		app_button.sprite = app_name.."_icon"
 		app_button.clicked_sprite = app_name.."_clicked"
 		-- app_icon.style.width = 48
@@ -214,6 +217,10 @@ end
 -------------------------------------------------------------------------- Events
 
 local function on_player_joined_game(event)
+	if not storage.cookies[event.player_index] then
+		storage.cookies[event.player_index] = 0
+		storage.last_boot_tick[event.player_index] = -gui.boot_cache_ticks
+	end
 	for app_name,_ in pairs(app_names) do
 		local app_scripts = gui[app_name]
 		if app_scripts then
@@ -244,7 +251,7 @@ local function on_gui_click(event)
 	if nav_bar and event.element == nav_bar.home_button then
 		if snos_phone.app_content.app_load_screen then
 			-- Hey you, don't do that! (this is an intentional easter egg)
-			player_state.app_to_load = "MISSINGNO"
+			player_state.app_to_load = (player_state.app_to_load == "cheatz") and "MISSINGNO" or "intentional_bug"
 			return
 		end
 		gui.open_home(player)
@@ -274,6 +281,8 @@ local function on_gui_click(event)
 end
 
 local function on_init()
+	storage.cookies = {}
+	storage.last_boot_tick = {}
 	for app_name,_ in pairs(app_names) do
 		storage[app_name] = {}
 	end
@@ -297,8 +306,16 @@ local function on_tick(event)
 				goto continue
 			end
 			if snos_phone.boot_screen then
-				gui.tick_boot_sequence(player)
+				gui.tick_boot_sequence(player, event.tick)
 				goto continue
+			end
+			if snos_phone.app_content then
+				for app_name,_ in pairs(app_names) do
+					if snos_phone.app_content[app_name.."_app"] then
+						local app_calls = gui[app_name]
+						app_calls.tick_app(player, event.tick)
+					end
+				end
 			end
 			if snos_phone.status_bar then
 				snos_phone.status_bar.status_left.status_time.caption = gui.get_time_caption(player)

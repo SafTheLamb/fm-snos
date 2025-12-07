@@ -1,5 +1,8 @@
+require("prototypes.app.cc3k")
+
 local app_names = require("app-names")
 local boot_sequence = require("boot-sequence")
+
 
 -------------------------------------------------------------------------- snOS Style
 
@@ -100,9 +103,26 @@ data.raw["gui-style"].default.snos_status_label = {
 	type = "label_style",
 	font = "snos-default"
 }
-data.raw["gui-style"].default.app_button = {
+local function make_app_button(filename)
+	return {
+		type = "composition",
+		corner_size = 6,
+		filename = filename,
+		position = {0,0},
+		scale = 1
+	}
+end
+data.raw["gui-style"].default.snos_app_button = {
 	type = "button_style",
-	draw_type = "inner",
+	font = "snos-default",
+	width = 120,
+	height = 20,
+	default_font_color = {1,1,1},
+	hovered_font_color = {0.75, 0.9, 0.75},
+	clicked_font_color = {0.9, 1.0, 1.0},
+	default_graphical_set = make_app_button("__snos__/graphics/button.png"),
+	hovered_graphical_set = make_app_button("__snos__/graphics/button_hovered.png"),
+	clicked_graphical_set = make_app_button("__snos__/graphics/button_clicked.png")
 }
 data.raw["gui-style"].default.snos_logo = {
 	type = "image_style",
@@ -124,6 +144,17 @@ data.raw["gui-style"].default.snos_progress_bar = {
 		position = {0,0},
 		corner_size = 1,
 		scale = 1
+	}
+}
+data.raw["gui-style"].default.snos_line = {
+	type = "line_style",
+	border = {
+		scale = 1,
+		border_width = 1,
+		horizontal_line = {
+			filename = "__snos__/graphics/white.png",
+			size = 1,
+		}
 	}
 }
 
@@ -190,7 +221,7 @@ data.raw["gui-style"].default.snos_home_grid = {
 	right_cell_padding = 0,
 	column_widths = {width=48}
 }
-data.raw["gui-style"].default.snos_app_button = {
+data.raw["gui-style"].default.snos_home_app_button = {
 	type = "button_style",
 	size = 48,
 	horizontal_align = "center",
@@ -276,7 +307,13 @@ data:extend({
 		name = "snos_signal_4",
 		filename = "__snos__/graphics/signal_4.png",
 		size = 16
-	}
+	},
+	{
+		type = "sprite",
+		name = "snos_cookie",
+		filename = "__snos__/graphics/cookie.png",
+		size = 24
+	},
 })
 
 for suffix,tint in pairs(boot_sequence.foreground_colors) do

@@ -1,15 +1,21 @@
 # Graphics
 Bonfire: https://www.flaticon.com/free-icon/bonfire_1839028
 Elf: https://www.flaticon.com/free-icon/gift_9085125
-Candy cane: https://www.flaticon.com/free-icon/candy-cane_3714124
-Cookie: https://www.flaticon.com/free-icon/cookie_1047813
+Candy cane A: https://www.flaticon.com/free-icon/candy-cane_3714124
+Candy cane B: https://www.flaticon.com/free-icon/candy-cane_6119282
+Cookie: https://www.flaticon.com/free-icon/cookie_5100808
 Cookie jar: https://www.flaticon.com/free-icon/cookie_6595754
+Deep learning: https://www.flaticon.com/free-icon/deep-learning_8637113
+Grandma: https://www.flaticon.com/free-icon/old-woman_10369065
+Industrial arm: https://www.flaticon.com/free-icon/industrial-robot_3253587
+Laser: https://www.flaticon.com/free-icon/laser_2880960
 Letter: https://www.flaticon.com/free-icon/letter_6274787
 Radar: https://www.flaticon.com/free-icon/radar_14358090
 Reindeer A: https://www.flaticon.com/free-icon/reindeer_2445186
 Reindeer B: https://www.flaticon.com/free-icon/reindeer_2242537
 Robot: https://www.flaticon.com/free-icon/robot_6134346
 Santa hat: https://www.flaticon.com/free-icon/cold_13549188
+Sewing machine: https://www.flaticon.com/free-icon/sewing-machine_5513358
 Signal: https://www.flaticon.com/free-icon/signal_9498764
 Smartphone: https://www.flaticon.com/free-icon/smartphone_244210
 Snowball: https://www.flaticon.com/free-icon/snowball_9180322

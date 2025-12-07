@@ -24,27 +24,16 @@ local boot_sequence = {
 		"tween2",
 		"tween3",
 	},
-	-- frametimes = {
-	-- 	20, -- blank
-	-- 	4,
-	-- 	4,
-	-- 	20, -- load
-	-- 	60,
-	-- 	40,
-	-- 	16, -- done
-	-- 	4,
-	-- 	4,
-	-- },
 	frametimes = {
-		1, -- blank
-		1,
-		1,
-		1, -- load
-		1,
-		1,
-		1, -- done
-		1,
-		1,
+		20, -- blank
+		4,
+		4,
+		20, -- load
+		60,
+		40,
+		16, -- done
+		4,
+		4,
 	},
 	progress = {
 		0, -- blank
