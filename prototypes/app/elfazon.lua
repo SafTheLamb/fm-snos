@@ -26,5 +26,5 @@ data:extend({
 })
 
 local snos_elfazon_background = util.table.deepcopy(data.raw["gui-style"].default.snos_home_background)
-snos_elfazon_background.height = snos_elfazon_background.height - 16 -- make space for the timer
+snos_elfazon_background.height = snos_elfazon_background.height - 32 -- make space for the timer and cookie display
 data.raw["gui-style"].default.snos_elfazon_background = snos_elfazon_background

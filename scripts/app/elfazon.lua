@@ -198,10 +198,24 @@ local function get_item_sprite(name)
 	end
 end
 
+function elfazon.get_timer_caption(player, tick)
+	local force_storage = storage.elfazon.force[player.force.index]
+	local refresh_ticks = elfazon.deal_frequency - (tick - force_storage.last_deal_tick)
+	local refresh_seconds = math.floor(refresh_ticks / 60) % 60
+	local refresh_minutes = math.floor(refresh_ticks / 3600) % 60
+	return {"snos-label.refresh-time", {"snos-label.phone-time", refresh_minutes, refresh_seconds}}
+end
+
+function elfazon.get_cookie_caption(player)
+	return {"snos-label.cookie-display", snos_util.get_cookies(player)}
+end
+
 function elfazon.update_gui(player, elfazon_app)
 	local player_storage = storage.elfazon[player.index]
 	local force = player.force
 	local force_storage = storage.elfazon.force[force.index]
+
+	elfazon_app.cookies.count.caption = elfazon.get_cookie_caption(player)
 	local deals = elfazon_app.deals
 	deals.clear()
 	
@@ -241,7 +255,7 @@ function elfazon.update_gui(player, elfazon_app)
 			local item_label = item.add{type="label", name="item_label_"..item_name, caption={"snos-label.elfazon-item", item_count, get_item_localised_name(item_name)}, style="snos_status_label"}
 			item_label.style.height = 16
 		end
-		local price = deal_content.add{type="label", name="price", caption={"snos-label.cost", {"snos-label.cookie-display", deal.price}}}
+		local price = deal_content.add{type="label", name="price", caption={"snos-label.cost", {"snos-label.cookie-display", deal.price}}, style="snos_status_label"}
 		price.style.height = 16
 		local button = deal_content.add{type="button", name="button", caption={"snos-label.buy-deal"}, style="snos_app_button"}
 		if player_storage.bought_deals[i] then
@@ -259,9 +273,13 @@ function elfazon.open_app(player)
 	
 	local elfazon_app = app_content.add{type="flow", name="elfazon_app", direction="vertical"}
 	elfazon_app.style.vertical_spacing = 0
-	--local deal_timer = elfazon_app.add{}
-	-- TODO
+	local timer = elfazon_app.add{type="label", name="timer", caption="", style="snos_status_label"}
+	timer.style.height = 16
 	local deals = elfazon_app.add{type="scroll-pane", name="deals", direction="vertical", style="snos_elfazon_background", horizontal_scroll_policy="never"}
+	local cookies = elfazon_app.add{type="flow", name="cookies", direction="horizontal"}
+	local cookie_icon = cookies.add{type="sprite", name="icon", sprite="snos_cookie", style="snos_logo"}
+	cookie_icon.style.size = 16
+	local cookie_count = cookies.add{type="label", name="count", caption=elfazon.get_cookie_caption(player), style="snos_status_label"}
 	elfazon.update_gui(player, elfazon_app)
 end
 
@@ -405,6 +423,8 @@ function elfazon.on_gui_click(event)
 					for item_name,item_count in pairs(deal.items) do
 						player.insert({name=item_name, count=item_count})
 					end
+					player_storage.bought_deals[i] = true
+					elfazon.update_gui(player, elfazon_app)
 				end
 			end
 		end
@@ -412,6 +432,11 @@ function elfazon.on_gui_click(event)
 end
 
 function elfazon.tick_app(player, tick)
+	local snos_phone = player.gui.screen.snos_phone
+	if not snos_phone then return end
+	local elfazon_app = snos_phone.app_content.elfazon_app
+	if not elfazon_app then return end
+	elfazon_app.timer.caption = elfazon.get_timer_caption(player, tick)
 end
 
 function elfazon.tick_force(force, tick)
