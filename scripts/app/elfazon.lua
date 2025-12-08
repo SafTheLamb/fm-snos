@@ -50,7 +50,7 @@ local elfazon = {
 			["electric-mining-drill"] = 3,
 			["oil-refinery"] = 1,
 			["chemical-plant"] = 2,
-			["science-lab"] = 1,
+			["lab"] = 1,
 		},
 		ground = {
 			["landfill"] = 20,
@@ -279,9 +279,11 @@ function elfazon.open_app(player)
 	timer.style.height = 16
 	local deals = elfazon_app.add{type="scroll-pane", name="deals", direction="vertical", style="snos_elfazon_background", horizontal_scroll_policy="never"}
 	local cookies = elfazon_app.add{type="flow", name="cookies", direction="horizontal"}
-	local cookie_icon = cookies.add{type="sprite", name="icon", sprite="snos_cookie", style="snos_logo"}
-	cookie_icon.style.size = 16
+	cookies.style.horizontal_align = "right"
+	cookies.style.width = 160
 	local cookie_count = cookies.add{type="label", name="count", caption=elfazon.get_cookie_caption(player), style="snos_status_label"}
+	local cookie_icon = cookies.add{type="sprite", name="icon", sprite="snos_cookie", style="snos_logo"}
+	-- cookie_icon.style.size = 16
 	elfazon.update_gui(player, elfazon_app)
 end
 
@@ -323,7 +325,7 @@ function elfazon.add_bundle_deal(force_index)
 		items = {}
 	}
 	local category_item_count = elfazon.item_count[category_name]
-	local bundle_item_count = force_storage.generator(2,math.min(category_item_count - 1, 5))
+	local bundle_item_count = force_storage.generator(3,math.min(category_item_count - 1, 5))
 	for i=1,bundle_item_count do
 		local item_index = force_storage.generator(1, category_item_count)
 		while deal.items[item_index] ~= nil do
