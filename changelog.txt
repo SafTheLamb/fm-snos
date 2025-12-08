@@ -1,5 +1,41 @@
 ---------------------------------------------------------------------------------------------------
-Version: 0.0.1
-Date: ????-??-??
+Version: 0.0.6
+Date: 2025-12-07
   Changes:
+    - Always show candy per second cookie bonus in cc3k
+    - Clean up some UI style
+    - Elfazon deals are now updated to "Purchased!" when purchased
+    - Buy Deal! buttons are now disabled if you can't afford it
+  Bugfixes:
+    - Fix internal name typos: wooden-chest, small-lamp, express-underground-belt, exoskeleton-equipment, stone-wall
+    - Add validation check on game start for prototype names
+---------------------------------------------------------------------------------------------------
+Version: 0.0.5
+Date: 2025-12-07
+  Changes:
+    - Bundles now have minimum 3 items
+    - Cookies are now displayed in Elfazon on the right
+  Bugfixes:
+    - Fix internal item name typo: lab
+---------------------------------------------------------------------------------------------------
+Version: 0.0.4
+Date: 2025-12-07
+  Bugfixes:
+    - PSA: Seconds are 60 ticks, we don't run at 30fps anymore.
+    - Display refresh timer with MM:SS
+    - Properly reset purchases per player when deals are refreshed
+    - Fix internal item name typo: electronic-circuit
+---------------------------------------------------------------------------------------------------
+Version: 0.0.3
+Date: 2025-12-07
+  Bugfixes:
+    - Clean up styling
+    - Update Elfazon GUI after buying something
+---------------------------------------------------------------------------------------------------
+Version: 0.0.1
+Date: 2025-12-07
+  Major Features:
     - Initial release.
+    - NEW APP! Make candy and trade them for cookies in "Candy clicker: 3000"
+    - NEW APP! Use "Elfazon" to buy cool stuff from Santa. He likes cookies :)
+    - NEW APP! Relax after a long day of hard automation with "Yule Log"

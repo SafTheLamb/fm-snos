@@ -130,7 +130,7 @@ function cc3k.update_gui(player_index, cc3k_app)
 	local cookie_panel = cc3k_app.cookie_panel
 	cookie_panel.display.count.caption = cc3k.get_cookie_display_caption(player_index)
 	cookie_panel.bonus.caption = cc3k.get_cookie_cps_bonus_caption(player_index)
-	cookie_panel.bonus.visible = storage.cc3k[player_index].app_cookies > 0
+	-- cookie_panel.bonus.visible = storage.cc3k[player_index].app_cookies > 0
 	cookie_panel.cost.caption = cc3k.get_cookie_cost_caption(player_index)
 end
 
@@ -166,7 +166,9 @@ function cc3k.open_app(player)
 	local cookie_count = cookie_display.add{type="label", name="count", style="snos_status_label"}
 	cookie_count.style.vertical_align = "center"
 	local cookie_bonus = cookie_panel.add{type="label", name="bonus", style="snos_status_label"}
+	cookie_bonus.style.height = 12
 	local cookie_cost = cookie_panel.add{type="label", name="cost", style="snos_status_label"}
+	cookie_cost.style.height = 12
 	local cookie_button = cookie_panel.add{type="button", name="button", caption={"snos-label.buy-item", {"snos-label.cookie"}}, style="snos_app_button"}
 
 	cc3k.update_gui(player.index, cc3k_app)
