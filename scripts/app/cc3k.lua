@@ -174,7 +174,7 @@ end
 
 function cc3k.tick_app(player, tick)
 	local player_storage = storage.cc3k[player.index]
-	local dt = (tick-player_storage.last_tick) / 30
+	local dt = (tick-player_storage.last_tick) / 60
 
 	local cps = 0
 	cps = cps + cc3k.get_machine_cps(player.index, "machine")

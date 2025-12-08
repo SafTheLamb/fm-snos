@@ -203,7 +203,9 @@ function elfazon.get_timer_caption(player, tick)
 	local refresh_ticks = elfazon.deal_frequency - (tick - force_storage.last_deal_tick)
 	local refresh_seconds = math.floor(refresh_ticks / 60) % 60
 	local refresh_minutes = math.floor(refresh_ticks / 3600) % 60
-	return {"snos-label.refresh-time", {"snos-label.phone-time", refresh_minutes, refresh_seconds}}
+	local mtext = (refresh_minutes < 10) and "0"..tostring(refresh_minutes) or tostring(refresh_minutes)
+	local stext = (refresh_seconds < 10) and "0"..tostring(refresh_seconds) or tostring(refresh_seconds)
+	return {"snos-label.refresh-time", {"snos-label.phone-time", mtext, stext}}
 end
 
 function elfazon.get_cookie_caption(player)
