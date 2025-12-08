@@ -32,7 +32,7 @@ local elfazon = {
 			["big-electric-pole"] = 2,
 			["solar-panel"] = 3,
 			["accumulator"] = 1,
-			["lamp"] = 5,
+			["small-lamp"] = 5,
 			["display-panel"] = 1
 		},
 		trains = {
@@ -105,7 +105,7 @@ local elfazon = {
 		},
 		deluxe = {
 			["express-transport-belt"] = 40,
-			["express-underground-transport-belt"] = 10,
+			["express-underground-belt"] = 10,
 			["express-splitter"] = 4,
 			["substation"] = 1,
 			["electric-furnace"] = 2,
@@ -120,7 +120,7 @@ local elfazon = {
 			["efficiency-module-2"] = 2,
 			["construction-robot"] = 5,
 			["logistic-robot"] = 5,
-			["exoskeleton"] = 1,
+			["exoskeleton-equipment"] = 1,
 			["roboport"] = 1
 		},
 		singles_night = {
@@ -135,11 +135,11 @@ local elfazon = {
 		},
 		naughty = {
 			["burner-inserter"] = 10,
-			["wood-chest"] = 5,
+			["wooden-chest"] = 5,
 			["coal"] = 100,
 			["raw-fish"] = 10,
 			["burner-mining-drill"] = 2,
-			["wall"] = 10,
+			["stone-wall"] = 10,
 			["firearm-magazine"] = 20,
 			["flamethrower-ammo"] = 5,
 			["land-mine"] = 3,
@@ -176,9 +176,12 @@ for category_name,entries in pairs(elfazon.deal_items) do
 	for item_name,_ in pairs(entries) do
 		elfazon.item_count[category_name] = elfazon.item_count[category_name] + 1
 		elfazon.item_names[category_name][elfazon.item_count[category_name]] = item_name
+		-- Error checking
+		if not (prototypes.item[item_name] or prototypes.entity[item_name]) then
+			assert(false, "Prototype "..item_name.." does not exist")
+		end
 	end
 end
-
 
 -------------------------------------------------------------------------- GUI
 
@@ -241,11 +244,12 @@ function elfazon.update_gui(player, elfazon_app)
 		display.style.width = 160
 		local icon = display.add{type="sprite", name="icon", sprite=deal.icon, style="snos_elfazon_icon"}
 		icon.style.size = 32
+		icon.style.stretch_image_to_widget_size = true
 		local info = display.add{type="flow", name="info", direction="vertical"}
 		info.style.horizontal_align = "left"
 		if deal.name then
 			local deal_name = info.add{type="label", name="deal_name", caption=deal.name, style="snos_status_label"}
-			deal_name.style.height = 16
+			deal_name.style.height = 12
 		end
 		for item_name,item_count in pairs(deal.items) do
 			local item = info.add{type="flow", name=item_name, direction="horizontal"}
@@ -253,6 +257,7 @@ function elfazon.update_gui(player, elfazon_app)
 			if item_sprite and deal.icon ~= item_sprite then
 				local item_icon = item.add{type="sprite", name="item_icon", sprite=item_sprite, style="snos_elfazon_icon"}
 				item_icon.style.size = 16
+				item_icon.style.stretch_image_to_widget_size = true
 			end
 			local item_label = item.add{type="label", name="item_label_"..item_name, caption={"snos-label.elfazon-item", item_count, get_item_localised_name(item_name)}, style="snos_status_label"}
 			item_label.style.height = 16
@@ -260,7 +265,11 @@ function elfazon.update_gui(player, elfazon_app)
 		local price = deal_content.add{type="label", name="price", caption={"snos-label.cost", {"snos-label.cookie-display", deal.price}}, style="snos_status_label"}
 		price.style.height = 16
 		local button = deal_content.add{type="button", name="button", caption={"snos-label.buy-deal"}, style="snos_app_button"}
+		local player_cookies = snos_util.get_cookies(player)
 		if player_storage.bought_deals[i] then
+			button.enabled = false
+			button.caption = {"snos-label.purchased"}
+		elseif player_cookies < deal.price then
 			button.enabled = false
 		end
 	end
@@ -409,6 +418,16 @@ end
 
 -------------------------------------------------------------------------- Updating
 
+function elfazon.schedule_delivery(player, deal)
+	 -- TODO: Deliver the items instead of inserting instantly
+	for item_name,item_count in pairs(deal.items) do
+		local items_inserted = player.insert({name=item_name, count=item_count})
+		if items_inserted < item_count and player.surface then
+			player.surface.spill_item_stack{position=player.position, stack={name=item_name, count=item_count-items_inserted}, force=player.force}
+		end
+	end
+end
+
 function elfazon.on_gui_click(event)
 	local player = game.get_player(event.player_index)
 	if not player then return end
@@ -424,12 +443,7 @@ function elfazon.on_gui_click(event)
 			if event.element == deal_button then
 				if not player_storage.bought_deals[i] and snos_util.get_cookies(player) >= deal.price then
 					snos_util.add_cookies(player, -deal.price)
-					for item_name,item_count in pairs(deal.items) do
-						local items_inserted = player.insert({name=item_name, count=item_count})
-						if items_inserted < item_count and player.surface then
-							player.surface.spill_item_stack{position=player.position, stack={name=item_name, count=item_count-items_inserted}, force=player.force}
-						end
-					end
+					elfazon.schedule_delivery(force, deal)
 					player_storage.bought_deals[i] = true
 					elfazon.update_gui(player, elfazon_app)
 				end
