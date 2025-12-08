@@ -80,7 +80,7 @@ local elfazon = {
 			["iron-gear-wheel"] = 10,
 			["iron-stick"] = 10,
 			["copper-cable"] = 20,
-			["electric-circuit"] = 5,
+			["electronic-circuit"] = 5,
 			["advanced-circuit"] = 2,
 			["sulfur"] = 10,
 			["battery"] = 5,
@@ -370,7 +370,7 @@ function elfazon.refresh_deals(force)
 	elfazon.add_bundle_deal(force.index)
 	elfazon.add_flash_sale_deal(force.index)
 	for _,player in pairs(force.players) do
-		local player_storage = storage.elfazon.force[player.index]
+		local player_storage = storage.elfazon[player.index]
 		player_storage.bought_deals = {}
 	end
 	for _,player in pairs(force.connected_players) do
@@ -423,7 +423,10 @@ function elfazon.on_gui_click(event)
 				if not player_storage.bought_deals[i] and snos_util.get_cookies(player) >= deal.price then
 					snos_util.add_cookies(player, -deal.price)
 					for item_name,item_count in pairs(deal.items) do
-						player.insert({name=item_name, count=item_count})
+						local items_inserted = player.insert({name=item_name, count=item_count})
+						if items_inserted < item_count and player.surface then
+							player.surface.spill_item_stack{position=player.position, stack={name=item_name, count=item_count-items_inserted}, force=player.force}
+						end
 					end
 					player_storage.bought_deals[i] = true
 					elfazon.update_gui(player, elfazon_app)
