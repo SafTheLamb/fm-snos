@@ -419,7 +419,16 @@ end
 -------------------------------------------------------------------------- Updating
 
 function elfazon.schedule_delivery(player, deal)
-	 -- TODO: Deliver the items instead of inserting instantly
+	if player.surface and not player.surface.platform then
+		local cargo_pod = player.surface.create_entity{name="cargo-pod", position=player.position, force=player.force}
+		cargo_pod.cargo_pod_destination = {type=defines.cargo_destination.surface, surface=player.surface, position=player.position}
+		cargo_pod.force_finish_ascending()
+		local cargo_inventory = cargo_pod.get_inventory(defines.inventory.cargo_unit)
+		for item_name,item_count in pairs(deal.items) do
+			local items_inserted = cargo_inventory.insert({name=item_name, count=item_count})
+		end
+		return
+	end
 	for item_name,item_count in pairs(deal.items) do
 		local items_inserted = player.insert({name=item_name, count=item_count})
 		if items_inserted < item_count and player.surface then
@@ -442,13 +451,18 @@ function elfazon.on_gui_click(event)
 			local deal_button = elfazon_app.deals["deal_"..i].button
 			if event.element == deal_button then
 				if not player_storage.bought_deals[i] and snos_util.get_cookies(player) >= deal.price then
+					if player.surface and player.surface.platform then
+						game.print("Elfazon does not service Space platforms. We're terribly sorry for the inconvenience.")
+						goto continue
+					end
 					snos_util.add_cookies(player, -deal.price)
-					elfazon.schedule_delivery(force, deal)
+					elfazon.schedule_delivery(player, deal)
 					player_storage.bought_deals[i] = true
 					elfazon.update_gui(player, elfazon_app)
 				end
 			end
 		end
+		::continue::
 	end
 end
 
