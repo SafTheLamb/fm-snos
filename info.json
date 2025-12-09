@@ -8,7 +8,7 @@
   "space_travel_required": false,
   "homepage": "https://github.com/SafTheLamb/fm-crushing-industry",
   "package": {
-    "ignore": ["thumbnail.af", "**/*.af", "**/*.af~lock~", "renders/**"]
+    "ignore": ["thumbnail.af", "**/*.af", "**/*.ase", "**/*.af~lock~", "renders/**"]
   },
   "dependencies": [
     "base >= 2.0.72"
