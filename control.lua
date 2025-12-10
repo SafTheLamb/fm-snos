@@ -6,6 +6,7 @@ local gui = {
 	player_state = {},
 	cc3k = require("scripts.app.cc3k"),
 	elfazon = require("scripts.app.elfazon"),
+	updeer = require("scripts.app.updeer"),
 	yulog = require("scripts.app.yulog"),
 	app_load_ticks = 20,
 	boot_cache_ticks = 9001,
@@ -294,9 +295,9 @@ end
 local function on_tick(event)
 	for _,force in pairs(game.forces) do
 		for app_name,_ in pairs(app_names) do
-			local app_calls = gui[app_name]
-			if app_calls and app_calls.tick_force ~= nil then
-				app_calls.tick_force(force, event.tick)
+			local app_scripts = gui[app_name]
+			if app_scripts and app_scripts.tick_force ~= nil then
+				app_scripts.tick_force(force, event.tick)
 			end
 		end
 	end
@@ -324,8 +325,8 @@ local function on_tick(event)
 			if snos_phone.app_content then
 				for app_name,_ in pairs(app_names) do
 					if snos_phone.app_content[app_name.."_app"] then
-						local app_calls = gui[app_name]
-						app_calls.tick_app(player, event.tick)
+						local app_scripts = gui[app_name]
+						app_scripts.tick_app(player, event.tick)
 					end
 				end
 			end
