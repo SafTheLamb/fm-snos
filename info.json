@@ -1,12 +1,11 @@
 {
   "name": "snos",
   "title": "snOS",
-  "description": "Twas the night before Clicksmas, and all through the house... not a creature was stirring, except for your mouse",
+  "description": "'Twas the night before Cogmas, when all through the house... Not a creature was stirring, except for your mouse.",
   "author": "SafTheLamb",
   "version": "0.1.0",
   "factorio_version": "2.0",
   "space_travel_required": false,
-  "homepage": "https://github.com/SafTheLamb/fm-crushing-industry",
   "package": {
     "ignore": ["thumbnail.af", "**/*.af", "**/*.ase", "**/*.af~lock~", "renders/**"]
   },
