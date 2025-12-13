@@ -137,7 +137,6 @@ end
 function cc3k.open_app(player)
 	local app_content = player.gui.screen.snos_phone.app_content
 	app_content.clear()
-	local player_storage = storage.cc3k[player.index]
 
 	local cc3k_app = app_content.add{type="scroll-pane", name="cc3k_app", direction="vertical", style="snos_home_background", horizontal_scroll_policy="never"}
 
