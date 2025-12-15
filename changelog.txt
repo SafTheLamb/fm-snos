@@ -2,6 +2,9 @@
 Version: 0.1.1
 Date: ????
   Changes:
+    - Removed the scenario from the Cogmas 2025 modjam
+  Bugfixes:
+    - Fixed crash when hosting a multiplayer game from a saved game that was saved in singleplayer
 ---------------------------------------------------------------------------------------------------
 Version: 0.1.0
 Date: 2025-12-13

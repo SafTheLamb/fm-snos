@@ -236,7 +236,9 @@ local function on_pre_player_left_game(event)
 	local player = game.get_player(event.player_index)
 	if not player then return end
 	local player_storage = storage.snos[event.player_index]
-	player_storage.app_to_load = "intentional_bug"
+	if player_storage then
+		player_storage.app_to_load = "intentional_bug"
+	end
 end
 
 local function on_gui_click(event)
