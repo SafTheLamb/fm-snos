@@ -5,7 +5,8 @@ local app_names = {
 	-- ["updeer"] = "Uppy Reindeer",
 	["yulog"] = "Yule Log",
 	-- ["dear_s"] = "Dear Santa,",
-	-- ["qbot"] = "Father Quizmas",
+	["qbot"] = "Father Quizmas",
+	-- ["snorb"] = "Snow Globe",
 }
 
 return app_names
