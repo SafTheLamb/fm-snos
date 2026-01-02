@@ -382,7 +382,9 @@ function elfazon.refresh_deals(force)
 	elfazon.add_flash_sale_deal(force.index)
 	for _,player in pairs(force.players) do
 		local player_storage = storage.elfazon[player.index]
-		player_storage.bought_deals = {}
+		if player_storage then
+			player_storage.bought_deals = {}
+		end
 	end
 	for _,player in pairs(force.connected_players) do
 		local snos_phone = player.gui.screen.snos_phone
